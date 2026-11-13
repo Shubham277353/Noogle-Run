@@ -184,6 +184,46 @@ async function renameFolder(req, res) {
   }
 }
 
+async function deleteFolder(req, res) {
+  const folderId = Number(req.params.id);
+  try {
+    const folder = await prisma.folder.findUnique({
+      where: { id: folderId },
+    });
+
+    if (!folder) {
+      return res.status(404).send("Folder not found");
+    }
+
+    const files = await prisma.file.findMany({
+      where: { folderId: folderId },
+    });
+
+    for (const file of files) {
+      try {
+        await fs.unlink(file.url);
+      } catch (error) {
+        if (error.code !== "ENOENT") throw error;
+      }
+    }
+
+    await prisma.file.deleteMany({
+      where: { folderId: folderId },
+    });
+
+    await prisma.folder.delete({
+      where: { id: folderId },
+    });
+
+    res.redirect("/");
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({
+      errors: [{ msg: "Internal Server Error while deleteing folder" }],
+    });
+  }
+}
+
 export {
   postFolder,
   getFolder,
@@ -192,4 +232,5 @@ export {
   downloadFile,
   deleteFile,
   renameFolder,
+  deleteFolder
 };
