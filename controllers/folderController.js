@@ -2,6 +2,7 @@ import path from "node:path";
 import { prisma } from "../lib/prisma.js";
 import { promises as fs } from "fs";
 import { fileTypeFromBuffer } from "file-type";
+import { supabase } from "../lib/supabase.js";
 
 async function postFolder(req, res) {
   const name = req.body.folderName;
@@ -49,15 +50,20 @@ async function getFolder(req, res) {
 
 async function postFile(req, res) {
   try {
-    const uploadDir = path.join(process.cwd(), "uploads");
     const uniqueFileName = `${Date.now()}-${req.file.originalname}`;
-    const fullPath = path.join(uploadDir, uniqueFileName);
+    const storagePath = `user-${req.user.id}/folder-${req.params.id}/${uniqueFileName}`;
+    const detectedFileType = req.detectedFileType;
 
-    await fs.writeFile(fullPath, req.file.buffer);
+    const {data, error} = await supabase
+    .storage
+    .from('noogle-files')
+    .upload(storagePath, req.file.buffer, {contentType: detectedFileType.mime})
+
+    if(error) throw error;
 
     const fileName = req.file.originalname;
     const size = req.file.size;
-    const url = fullPath;
+    const url = data.path;
     const folderId = Number(req.params.id);
 
     const file = await prisma.file.create({
@@ -68,7 +74,9 @@ async function postFile(req, res) {
         folderId: folderId,
       },
     });
+    
     console.log(file);
+
     res.redirect(`/folder/${folderId}`);
   } catch (err) {
     console.error(err);
@@ -206,11 +214,6 @@ async function deleteFolder(req, res) {
         if (error.code !== "ENOENT") throw error;
       }
     }
-
-    await prisma.file.deleteMany({
-      where: { folderId: folderId },
-    });
-
     await prisma.folder.delete({
       where: { id: folderId },
     });

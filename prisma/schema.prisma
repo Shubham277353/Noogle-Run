@@ -37,5 +37,5 @@ model File {
   url String
   uploadedAt DateTime @default(now())
   folderId Int
-  folder Folder @relation(fields: [folderId], references: [id])
+  folder Folder @relation(fields: [folderId], references: [id], onDelete: Cascade)
 }

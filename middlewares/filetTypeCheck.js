@@ -33,8 +33,7 @@ export default async function fileTypeCheck(req, res, next) {
     }
 
     const extensionMap = {
-      "image/jpeg": [".jpeg"],
-      "image/jpg": [".jpg"],
+      "image/jpeg": [".jpg", ".jpeg"],
       "image/png": [".png"],
       "application/pdf": [".pdf"],
       "application/zip": [".zip"],
@@ -47,6 +46,8 @@ export default async function fileTypeCheck(req, res, next) {
         error: `Extension mismatch! The file is actually a ${typeInfo.ext.toUpperCase()}, but it has a '${claimedExt}' extension.`,
       });
     }
+
+    req.detectedFileType = typeInfo;
 
     next();
   } catch (error) {
