@@ -51,31 +51,45 @@ async function getFolder(req, res) {
 async function postFile(req, res) {
   try {
     const uniqueFileName = `${Date.now()}-${req.file.originalname}`;
-    const storagePath = `user-${req.user.id}/folder-${req.params.id}/${uniqueFileName}`;
+    const folderId = Number(req.params.id);
+    const storagePath = `user-${req.user.id}/folder-${folderId}/${uniqueFileName}`;
     const detectedFileType = req.detectedFileType;
 
-    const {data, error} = await supabase
-    .storage
-    .from('noogle-files')
-    .upload(storagePath, req.file.buffer, {contentType: detectedFileType.mime})
+    const { data, error } = await supabase.storage
+      .from("noogle-files")
+      .upload(storagePath, req.file.buffer, {
+        contentType: detectedFileType.mime,
+      });
 
-    if(error) throw error;
+    if (error) throw error;
 
     const fileName = req.file.originalname;
     const size = req.file.size;
     const url = data.path;
-    const folderId = Number(req.params.id);
-
-    const file = await prisma.file.create({
-      data: {
-        fileName: fileName,
-        size: size,
-        url: url,
-        folderId: folderId,
-      },
-    });
-    
-    console.log(file);
+    try {
+      const file = await prisma.file.create({
+        data: {
+          fileName: fileName,
+          size: size,
+          url: url,
+          folderId: folderId,
+        },
+      });
+      console.log(file);
+    } catch (dbError) {
+      try {
+        const { data, error } = await supabase.storage
+          .from("noogle-files")
+          .remove([storagePath]);
+        if (error) {
+          console.log(error);
+          console.log("Error Path: ", url);
+        }
+      } catch (DBError) {
+        console.log(DBError);
+      }
+      throw dbError;
+    }
 
     res.redirect(`/folder/${folderId}`);
   } catch (err) {
@@ -235,5 +249,5 @@ export {
   downloadFile,
   deleteFile,
   renameFolder,
-  deleteFolder
+  deleteFolder,
 };
