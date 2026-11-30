@@ -165,15 +165,25 @@ async function deleteFile(req, res) {
       return res.status(404).send("File not found");
     }
 
-    try {
-      await fs.unlink(file.storagePath);
-    } catch (error) {
-      if (error.code !== "ENOENT") throw error;
+    const { data, error } = await supabase.storage
+      .from("noogle-files")
+      .remove([file.storagePath]);
+
+    if (error) {
+      console.error("Error deleting file from storage:", error);
+      return res
+        .status(500)
+        .json({ error: "Failed to delete file from storage" });
     }
 
-    await prisma.file.delete({
-      where: { id: fileId },
-    });
+    try {
+      await prisma.file.delete({
+        where: { id: fileId },
+      });
+    } catch (error) {
+      console.error("Error deleting file from DB:", error);
+      return res.status(500).json({ error: "Failed to delete file from db" });
+    }
 
     res.redirect(`/folder/${folderId}`);
   } catch (err) {
@@ -206,26 +216,33 @@ async function deleteFolder(req, res) {
   try {
     const folder = await prisma.folder.findUnique({
       where: { id: folderId },
+      include: { file: { select: { storagePath: true } } },
     });
 
     if (!folder) {
       return res.status(404).send("Folder not found");
     }
 
-    const files = await prisma.file.findMany({
-      where: { folderId: folderId },
-    });
+    const storagePaths = folder?.file.map((f) => f.storagePath) ?? [];
 
-    for (const file of files) {
-      try {
-        await fs.unlink(file.storagePath);
-      } catch (error) {
-        if (error.code !== "ENOENT") throw error;
+    if (storagePaths.length !== 0) {
+      const { data, error } = await supabase.storage
+        .from("noogle-files")
+        .remove(storagePaths);
+
+      if (error) {
+        console.error("Error deleting folder", error);
+        return res.status(500).json({ error: "Failed to delete the folder" });
       }
     }
-    await prisma.folder.delete({
-      where: { id: folderId },
-    });
+
+    try {
+      await prisma.folder.delete({
+        where: { id: folderId },
+      });
+    } catch (err) {
+      return res.status(500).json({ error: "Failed to delete the folder from database" });
+    }
 
     res.redirect("/");
   } catch (err) {
