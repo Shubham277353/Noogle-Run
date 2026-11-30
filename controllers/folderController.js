@@ -71,7 +71,7 @@ async function postFile(req, res) {
         data: {
           fileName: fileName,
           size: size,
-          url: url,
+          storagePath: url,
           folderId: folderId,
         },
       });
@@ -127,35 +127,30 @@ async function showFile(req, res) {
   });
 }
 
-function downloadFile(req, res) {
+async function downloadFile(req, res) {
   const fileId = Number(req.params.fileId);
-  prisma.file
-    .findUnique({
-      where: {
-        id: fileId,
-      },
-    })
-    .then((file) => {
-      if (!file) {
-        return res.status(404).send("File not found");
-      }
-      res.download(file.path, file.fileName, (err) => {
-        if (err) {
-          if (err.code === "ENOENT" && !res.headersSent) {
-            return res.status(404).send("File no longer exists on the server.");
-          }
-          if (!res.headersSent) {
-            return res.status(500).send("Could not download the file.");
-          }
-        }
-      });
-    })
-    .catch((err) => {
-      console.error(err);
-      res.status(500).json({
-        errors: [{ msg: "Internal Server Error" }],
-      });
+  const file = await prisma.file.findUnique({
+    where: {
+      id: fileId,
+    },
+  });
+
+  if (!file) {
+    return res.status(404).send("File not found");
+  }
+
+  const { data, error } = await supabase.storage
+    .from("noogle-files")
+    .createSignedUrl(file.storagePath, 60, {
+      download: true,
     });
+
+  if (error) {
+    console.error("Error creating signed URL:", error);
+    return res.status(500).json({ error: "Failed to generate download link" });
+  }
+
+  return res.redirect(data.signedUrl);
 }
 
 async function deleteFile(req, res) {
@@ -171,7 +166,7 @@ async function deleteFile(req, res) {
     }
 
     try {
-      await fs.unlink(file.url);
+      await fs.unlink(file.storagePath);
     } catch (error) {
       if (error.code !== "ENOENT") throw error;
     }
@@ -223,7 +218,7 @@ async function deleteFolder(req, res) {
 
     for (const file of files) {
       try {
-        await fs.unlink(file.url);
+        await fs.unlink(file.storagePath);
       } catch (error) {
         if (error.code !== "ENOENT") throw error;
       }
