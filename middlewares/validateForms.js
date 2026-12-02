@@ -1,5 +1,4 @@
 import { body, validationResult } from "express-validator";
-import { prisma } from "../lib/prisma";
 
 const handleValidationErrors = (req, res, next) => {
   const errors = validationResult(req);
@@ -19,7 +18,31 @@ const validateShareForm = [
 ];
 
 const validateCreateFolderForm = [
-    body("")
-]
+  body("folderName")
+    .isString()
+    .withMessage("Folder name must be a string")
+    .trim()
+    .notEmpty()
+    .withMessage("Folder name can't be empty")
+    .isLength({ max: 20 })
+    .withMessage("Name length can't be more than 20"),
+  handleValidationErrors,
+];
 
+const validateRenameFolderForm = [
+  body("RenameFolderName")
+    .isString()
+    .withMessage("Folder name must be a string")
+    .trim()
+    .notEmpty()
+    .withMessage("Folder name can't be empty")
+    .isLength({ max: 20 })
+    .withMessage("Name length can't be more than 20"),
+  handleValidationErrors,
+];
 
+export{
+    validateShareForm,
+    validateCreateFolderForm,
+    validateRenameFolderForm,
+}

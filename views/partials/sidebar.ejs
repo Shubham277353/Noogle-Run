@@ -17,7 +17,7 @@
 
     <% folders.forEach((folder)=> { %>
         <form id="renameForm" style="display: none;" action="/folder/<%= folder.id %>/rename" method="post">
-            <input type="text" name="folderName" value="<%= folder.name %>">
+            <input type="text" name="RenameFolderName" value="<%= folder.name %>">
             <button type="submit">Submit</button>
             <button id="cancelBtn" type="button">Cancel</button>
         </form>
