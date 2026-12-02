@@ -1,5 +1,4 @@
 import multer from "multer";
-console.log("memory save middle here");
 
 const storage = multer.memoryStorage();
 

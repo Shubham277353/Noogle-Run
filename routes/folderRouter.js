@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { deleteFile, deleteFolder, downloadFile, getFolder, postFile, postFolder, renameFolder, showFile } from "../controllers/folderController.js";
+import { deleteFile, deleteFolder, downloadFile, getFolder, postFile, postFolder, postShareData, renameFolder, showFile } from "../controllers/folderController.js";
 import folderAccessCheck from "../middlewares/folderAccessCheck.js";
 import fetchFolders from "../middlewares/fetchFolders.js";
 import authCheck from "../middlewares/authCheck.js";
@@ -17,6 +17,6 @@ folderRouter.post("/:id/upload", authCheck, folderAccessCheck,upload1.single("us
 folderRouter.get("/:id/:fileId",authCheck, fileAccessCheck, fetchFolders, showFile);
 folderRouter.get("/:id/:fileId/download",authCheck, fileAccessCheck, fetchFolders, downloadFile);
 folderRouter.get("/:id/:fileId/delete",authCheck, fileAccessCheck, fetchFolders, deleteFile );
-folderRouter.post("/:id/share",authCheck, folderAccessCheck,  )
+folderRouter.post("/:id/share",authCheck, folderAccessCheck, postShareData )
 
 export {folderRouter};

@@ -2,7 +2,6 @@ import { fileTypeFromBuffer } from "file-type";
 import path from "node:path";
 
 export default async function fileTypeCheck(req, res, next) {
-  console.log("hii its file check middleware");
 
   if (!req.file) {
     return res.status(400).send("No file uploaded.");

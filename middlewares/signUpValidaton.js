@@ -1,7 +1,6 @@
 import { body } from "express-validator";
 import { prisma } from "../lib/prisma.js";
 
-console.log("hii from validator");
 
 const validateForm = [
     body('username')

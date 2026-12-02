@@ -3,6 +3,7 @@ import { prisma } from "../lib/prisma.js";
 import { promises as fs } from "fs";
 import { fileTypeFromBuffer } from "file-type";
 import { supabase } from "../lib/supabase.js";
+import { randomUUID } from "node:crypto";
 
 async function postFolder(req, res) {
   const name = req.body.folderName;
@@ -256,8 +257,26 @@ async function deleteFolder(req, res) {
 async function postShareData(req, res){
   const folderId = Number(req.params.id);
   const duration = Number(req.body.time);
+  const date = new Date();
+  const token = randomUUID();
 
-  console.log(folderId, duration);
+  date.setDate(date.getDate() + duration);
+
+  console.log(folderId, date);
+
+  try{
+    const folder = await prisma.folder.update({
+      where: {id: folderId},
+      data: {
+        expiryTime: date,
+        token: token
+      }
+    })
+    console.log("folder: ", folder);
+  }catch(err){
+    console.error(err);
+    return res.status(500).json({error: "failed to update folder data"});
+  }
 }
 
 export {
