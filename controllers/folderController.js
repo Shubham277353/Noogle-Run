@@ -253,6 +253,13 @@ async function deleteFolder(req, res) {
   }
 }
 
+async function postShareData(req, res){
+  const folderId = Number(req.params.id);
+  const duration = Number(req.body.time);
+
+  console.log(folderId, duration);
+}
+
 export {
   postFolder,
   getFolder,
@@ -262,4 +269,5 @@ export {
   deleteFile,
   renameFolder,
   deleteFolder,
+  postShareData
 };

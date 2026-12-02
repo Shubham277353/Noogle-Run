@@ -17,5 +17,6 @@ folderRouter.post("/:id/upload", authCheck, folderAccessCheck,upload1.single("us
 folderRouter.get("/:id/:fileId",authCheck, fileAccessCheck, fetchFolders, showFile);
 folderRouter.get("/:id/:fileId/download",authCheck, fileAccessCheck, fetchFolders, downloadFile);
 folderRouter.get("/:id/:fileId/delete",authCheck, fileAccessCheck, fetchFolders, deleteFile );
+folderRouter.post("/:id/share",authCheck, folderAccessCheck,  )
 
 export {folderRouter};
