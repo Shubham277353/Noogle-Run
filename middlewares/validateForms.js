@@ -10,10 +10,11 @@ const handleValidationErrors = (req, res, next) => {
 
 const validateShareForm = [
   body("time")
+    .notEmpty()
+    .withMessage("expiry days can't be empty")
     .isIn([1, 7, 10])
     .withMessage("choice must be 1, 7, 10 only")
-    .toInt()
-    .notEmpty.withMessage("expiry days can't be empty"),
+    .toInt(),
   handleValidationErrors,
 ];
 
@@ -41,8 +42,8 @@ const validateRenameFolderForm = [
   handleValidationErrors,
 ];
 
-export{
-    validateShareForm,
-    validateCreateFolderForm,
-    validateRenameFolderForm,
-}
+export {
+  validateShareForm,
+  validateCreateFolderForm,
+  validateRenameFolderForm,
+};

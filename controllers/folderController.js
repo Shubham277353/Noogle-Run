@@ -96,7 +96,7 @@ async function postFile(req, res) {
   } catch (err) {
     console.error(err);
     res.status(500).json({
-      errors: [{ msg: "Internal Server Error" }],
+      errors: [{ msg: "Supabase Internal Server Error" }],
     });
   } finally {
     if (req.file) {
@@ -259,10 +259,11 @@ async function postShareData(req, res){
   const duration = Number(req.body.time);
   const date = new Date();
   const token = randomUUID();
+  const baseUrl = process.env.BASE_URL;
 
   date.setDate(date.getDate() + duration);
 
-  console.log(folderId, date);
+  console.log("time", duration);
 
   try{
     const folder = await prisma.folder.update({
@@ -273,10 +274,26 @@ async function postShareData(req, res){
       }
     })
     console.log("folder: ", folder);
+    res.status(200).json({url: `${baseUrl}/share/${folder.token}`});
+
   }catch(err){
     console.error(err);
     return res.status(500).json({error: "failed to update folder data"});
   }
+
+}
+
+async function shareFolder(req, res) {
+  const token = req.params.token;
+  const date = new Date();
+  const currDate = date.getDate();
+
+  const folder = await prisma.folder.findFirst({
+    where: {token: token}
+  });
+
+  if((currDate - folder.))
+  
 }
 
 export {
@@ -288,5 +305,6 @@ export {
   deleteFile,
   renameFolder,
   deleteFolder,
-  postShareData
+  postShareData,
+  shareFolder
 };

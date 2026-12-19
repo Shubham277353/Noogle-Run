@@ -21,82 +21,105 @@
             <button type="submit">Submit</button>
             <button id="cancelBtn" type="button">Cancel</button>
         </form>
-        
+
         <div class="folder-item">
 
-            <a class="folderName" href="/folder/<%= folder.id %>"><%= folder.name %></a>
+            <a class="folderName" href="/folder/<%= folder.id %>">
+                <%= folder.name %>
+            </a>
 
             <button class="renameBtn">Rename</button>
             <button class="share-dialog" data-name="<%= folder.name %>" data-id="<%= folder.id %>">Share</button>
             <a class="deleteBtn" href="/folder/<%= folder.id %>/delete">Delete</a>
         </div>
-    <% }) %>
+        <% }) %>
 
-    <dialog id="shareModal">
-        <button type="button" id="closeBtn">x</button>
-        <form id="dialogForm" method="post">
-            <h3>Share Folder</h3>
-            <h1 id="folderTitle"></h1>
-            <p>Link expires after</p>
+            <dialog id="shareModal">
+                <button type="button" id="closeBtn">x</button>
+                <form id="dialogForm" method="post">
+                    <h3>Share Folder</h3>
+                    <h1 id="folderTitle"></h1>
+                    <p>Link expires after</p>
 
-            <input type="radio" id="1day" name="time" value="1" checked>
-            <label for="1day">1 day</label><br>
+                    <input type="radio" id="1day" name="time" value="1" checked>
+                    <label for="1day">1 day</label><br>
 
-            <input type="radio" id="7days" name="time" value="7">
-            <label for="7days">7 days</label><br>
+                    <input type="radio" id="7days" name="time" value="7">
+                    <label for="7days">7 days</label><br>
 
-            <input type="radio" id="10days" name="time" value="10">
-            <label for="10days">10 days</label>
+                    <input type="radio" id="10days" name="time" value="10">
+                    <label for="10days">10 days</label>
 
-            <button type="submit">Generate share link</button>
-        </form>
-    </dialog>
+                    <button id="submit-btn" type="submit">Generate share link</button>
+                    <p>Generated Link: <span id="generated-link"></span></p>
+                </form>
+            </dialog>
 
-    <script>
-        function openModal(id) {
-            document.getElementById(id).showModal();
-        }
-        function closeModal(id) {
-            document.getElementById(id).close();
-        }
+            <script>
+                function openModal(id) {
+                    document.getElementById(id).showModal();
+                }
+                function closeModal(id) {
+                    document.getElementById(id).close();
+                }
 
-        const renameBtn = document.querySelector(".renameBtn");
-        const deleteBtn = document.getElementById(".deleteBtn");
-        const form = document.getElementById("renameForm");
-        const folderName = document.querySelector(".folderName");
-        const cancelBtn = document.getElementById("cancelBtn");
-        renameBtn.addEventListener("click", () => {
-            form.style.display = "";
-            folderName.style.display = "none";
-            deleteBtn.style.display = "none";
-            cancelBtn.style.display = "";
-            renameBtn.style.display = "none";
-        });
-        cancelBtn.addEventListener("click", () => {
-            form.style.display = "none";
-            folderName.style.display = "";
-            deleteBtn.style.display = "";
-            cancelBtn.style.display = "none";
-        });
+                const renameBtn = document.querySelector(".renameBtn");
+                const deleteBtn = document.getElementById(".deleteBtn");
+                const form = document.getElementById("renameForm");
+                const folderName = document.querySelector(".folderName");
+                const cancelBtn = document.getElementById("cancelBtn");
+                renameBtn.addEventListener("click", () => {
+                    form.style.display = "";
+                    folderName.style.display = "none";
+                    deleteBtn.style.display = "none";
+                    cancelBtn.style.display = "";
+                    renameBtn.style.display = "none";
+                });
+                cancelBtn.addEventListener("click", () => {
+                    form.style.display = "none";
+                    folderName.style.display = "";
+                    deleteBtn.style.display = "";
+                    cancelBtn.style.display = "none";
+                });
+                const submitBtn = document.getElementById("submit-btn");
+                const dialog = document.querySelector("#shareModal");
+                const shareBtns = document.querySelectorAll(".share-dialog");
+                const dialogForm = document.getElementById('dialogForm');
+                const llinkContainer = document.getElementById('generated-link')
+                let idFolder ;
+                shareBtns.forEach((btn) => {
+                    btn.addEventListener("click", () => {
+                        const name = btn.dataset.name;
+                        idFolder = btn.dataset.id;
+                        
+                        document.getElementById('folderTitle').textContent = name;
+                        dialog.showModal();
+                    });
+                });
 
-        const dialog = document.querySelector("#shareModal");
-        const shareBtns = document.querySelectorAll(".share-dialog");
-        const dialogForm = document.getElementById('dialogForm');
-        shareBtns.forEach((btn) => {
-            btn.addEventListener("click", () => {
-                const name = btn.dataset.name;
-                const id = btn.dataset.id;
+                dialogForm.addEventListener("submit", async (event) => {
+                    event.preventDefault();
+                    
+                    const formData = new FormData(dialogForm);
+                    const id = idFolder;
+                    console.log("form data: ", formData);
+                    const response = await fetch(`/folder/${id}/share`, {
+                        method : 'POST',
+                        body : new URLSearchParams(formData), 
+                    });
 
-                document.getElementById('folderTitle').textContent = name;
+                    if(!response.ok){
+                        throw new error("Failed to get a response from the browser", response.status);
+                    }
 
-                dialogForm.action = `/folder/${id}/share`;
+                    const data = await response.json();
+                    console.log("Response Parsed data: ", data);
 
-                dialog.showModal();
-            });
-        });
+                    llinkContainer.textContent = data.url;
+                });
 
-        document.getElementById('closeBtn').addEventListener('click', () => {
-            dialog.close();
-        });
-    </script>
+                document.getElementById('closeBtn').addEventListener('click', () => {
+                    dialog.close();
+                });
+            </script>
 </body>

@@ -6,5 +6,6 @@ import fetchFolders from "../middlewares/fetchFolders.js";
 const router = Router();
 
 router.get("/", authCheck, fetchFolders, getMainPage);
+router.get("/share/:token", getMainPage);
 
 export default router;
