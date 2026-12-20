@@ -282,28 +282,9 @@ async function postShareData(req, res) {
 }
 
 async function shareFolder(req, res) {
-  const token = req.params.token;
-  const now = new Date();
   const authCheck = req.isAuthenticated();
 
-  const folder = await prisma.folder.findUnique({
-    where: { token: token },
-  });
-
-  if (!folder) {
-    return res
-      .status(404)
-      .json({ success: false, message: "Folder not found" });
-  }
-
-  const deadline = new Date(folder.expiryTime);
-
-  console.log(`currdate: ${now}, expiryDate: ${deadline}`);
-
-  if (now >= deadline) {
-   return res.send("The link has expired");
-  }
-
+  const folder = req.params.folder;
   const folderId = folder.id;
 
   const files = await prisma.file.findMany({
@@ -326,6 +307,37 @@ async function shareFolder(req, res) {
   });
 }
 
+async function sharedFile(req, res) {
+  const token = req.params.token;
+  // const fileId = Number(req.params.id);
+  const folder = req.params.folder;
+  const authCheck = req.isAuthenticated();
+
+  const file = await prisma.file.findUnique({
+    where: {
+      folderId: folder.id,
+    },
+  });
+
+  if (!file) {
+    return res.status(404).json({ error: "file does not exist" });
+  }
+
+  const extension = path.extname(file.fileName).toLocaleLowerCase();
+  const fileSizeInMb = Math.floor((file.size / 1000000) * 100) / 100;
+  const uploadedAt = file.uploadedAt;
+  const date = uploadedAt.toDateString();
+
+  res.render("sharedFilePage", {
+    file: file,
+    fileSize: fileSizeInMb,
+    date: date,
+    extension: extension,
+    token: token,
+    authenticatedUser: authCheck,
+  });
+}
+
 export {
   postFolder,
   getFolder,
@@ -337,4 +349,5 @@ export {
   deleteFolder,
   postShareData,
   shareFolder,
+  sharedFile,
 };
