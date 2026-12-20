@@ -13,7 +13,6 @@ async function postFolder(req, res) {
         userId: userId,
       },
     });
-    console.log(folder);
     res.redirect(`/folder/${folder.id}`);
   } catch (err) {
     console.error(err);
@@ -39,7 +38,6 @@ async function getFolder(req, res) {
     extension: path.extname(file.fileName).toLocaleLowerCase(),
   }));
 
-  console.log("hii from the conrtoller", filesWithExtension);
   res.render("folder", {
     files: filesWithExtension,
     folder: folder,
@@ -74,18 +72,14 @@ async function postFile(req, res) {
           folderId: folderId,
         },
       });
-      console.log(file);
     } catch (dbError) {
       try {
         const { data, error } = await supabase.storage
           .from("noogle-files")
           .remove([storagePath]);
         if (error) {
-          console.log(error);
-          console.log("Error Path: ", url);
         }
       } catch (DBError) {
-        console.log(DBError);
       }
       throw dbError;
     }
@@ -114,7 +108,6 @@ async function showFile(req, res) {
   const fileSizeInMb = Math.floor((file.size / 1000000) * 100) / 100;
   const uploadedAt = file.uploadedAt;
   const date = uploadedAt.toDateString();
-  console.log("fileL:", file);
 
   res.render("file", {
     file: file,
@@ -195,7 +188,7 @@ async function deleteFile(req, res) {
 
 async function renameFolder(req, res) {
   const folderId = Number(req.params.id);
-  const folderName = req.body.folderName;
+  const folderName = req.body.renameFolderName;
   try {
     const updatedFolder = await prisma.folder.update({
       where: { id: folderId },
@@ -263,7 +256,6 @@ async function postShareData(req, res) {
 
   date.setDate(date.getDate() + duration);
 
-  console.log("time", duration);
 
   try {
     const folder = await prisma.folder.update({
@@ -273,7 +265,6 @@ async function postShareData(req, res) {
         token: token,
       },
     });
-    console.log("folder: ", folder);
     res.status(200).json({ url: `${baseUrl}/share/${folder.token}` });
   } catch (err) {
     console.error(err);
@@ -284,7 +275,7 @@ async function postShareData(req, res) {
 async function shareFolder(req, res) {
   const authCheck = req.isAuthenticated();
 
-  const folder = req.params.folder;
+  const folder = req.folder;
   const folderId = folder.id;
 
   const files = await prisma.file.findMany({
@@ -309,12 +300,13 @@ async function shareFolder(req, res) {
 
 async function sharedFile(req, res) {
   const token = req.params.token;
-  // const fileId = Number(req.params.id);
-  const folder = req.params.folder;
+  const fileId = Number(req.params.id);
+  const folder = req.folder;
   const authCheck = req.isAuthenticated();
 
   const file = await prisma.file.findUnique({
     where: {
+      id: fileId,
       folderId: folder.id,
     },
   });
@@ -337,6 +329,21 @@ async function sharedFile(req, res) {
     authenticatedUser: authCheck,
   });
 }
+
+// async function  downloadSharedFile(req, res) {
+//   const folder = req.folder;
+//   const fileId = Number(req.params.fileId);
+//   const file = await prisma.file.findUnique({
+//     where: {
+//       id: fileId,
+//     },
+//   });
+
+//   if (!file) {
+//     return res.status(404).send("File not found");
+//   }
+  
+// }
 
 export {
   postFolder,

@@ -13,7 +13,6 @@ function getLoginForm(req, res) {
 }
 
 async function postSignupForm(req, res) {
-  console.log("hii");
 
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
@@ -30,7 +29,6 @@ async function postSignupForm(req, res) {
         hashedPassword: hashedPassword,
       },
     });
-    console.log(user);
     res.redirect("/users/login");
   } catch (e) {
     console.error(e);
