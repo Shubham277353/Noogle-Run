@@ -1,57 +1,77 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Sign up</title>
-  </head>
+<head>
+    <%- include('./partials/head') %>
+    <title>Sign up | Noogle Run</title>
+</head>
 
-  <body>
+<body class="bg-slate-50 min-h-screen flex flex-col">
     <%- include('./partials/navbar') %>
-    
-    <form action="/users/sign-up" method="post">
-      <label for="user-name">Username: </label>
-      <input
-        type="text"
-        name="username"
-        id="user-name"
-        value="<%= data.username || '' %>"
-      />
-    <% if(typeof errors !=='undefined' && errors.username){ %>
-            <span class="mt-2 block text-sm text-red-600">
-                <%= errors.username.msg %>
-            </span>
-    <% } %>
 
-      <label for="email">Email: </label>
-      <input
-        type="email"
-        id="email"
-        name="email"
-        value="<%= data.email || '' %>"
-      />
-    <% if(typeof errors !=='undefined' && errors.email){ %>
-            <span class="mt-2 block text-sm text-red-600">
-                <%= errors.email.msg %>
-            </span>
-    <% } %>
+    <div class="flex flex-1 items-center justify-center p-6">
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-8 w-full max-w-md">
 
-      <label for="password">password: </label>
-      <input type="password" id="password" name="password" />
-    <% if(typeof errors !=='undefined' && errors.password){ %>
-            <span class="mt-2 block text-sm text-red-600">
-                <%= errors.password.msg %>
-            </span>
-    <% } %>
+            <div class="text-center mb-6">
+                <div class="text-4xl mb-3">☁️</div>
+                <h2 class="text-2xl font-bold tracking-tight text-slate-900">Create your account</h2>
+                <p class="text-sm text-slate-500 mt-2">Your personal cloud workspace awaits.</p>
+            </div>
 
-      <label for="confirm-password">Confirm Password: </label>
-      <input type="password" id="confirm-password" name="confirmPassword" />
-    <% if(typeof errors !=='undefined' && errors.confirmPassword){ %>
-            <span class="mt-2 block text-sm text-red-600">
-                <%= errors.confirmPassword.msg %>
-            </span>
-    <% } %>
-      <button type="submit">Submit</button>
-    </form>
-  </body>
+            <form action="/users/sign-up" method="post" class="flex flex-col gap-4">
+
+                <div class="flex flex-col gap-2">
+                    <label for="user-name" class="text-sm font-medium text-slate-700">Username</label>
+                    <input type="text" name="username" id="user-name" value="<%= data.username || '' %>"
+                        placeholder="Choose a username" autocomplete="username" required
+                        class="border border-slate-300 rounded-lg px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500 transition" />
+                    <% if(typeof errors !== 'undefined' && errors.username){ %>
+                        <span class="text-xs text-red-600"><%= errors.username.msg %></span>
+                    <% } %>
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    <label for="email" class="text-sm font-medium text-slate-700">Email</label>
+                    <input type="email" id="email" name="email" value="<%= data.email || '' %>"
+                        placeholder="Enter your email" autocomplete="email" required
+                        class="border border-slate-300 rounded-lg px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500 transition" />
+                    <% if(typeof errors !== 'undefined' && errors.email){ %>
+                        <span class="text-xs text-red-600"><%= errors.email.msg %></span>
+                    <% } %>
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    <label for="password" class="text-sm font-medium text-slate-700">Password</label>
+                    <input type="password" id="password" name="password"
+                        placeholder="Create a password" autocomplete="new-password" required
+                        class="border border-slate-300 rounded-lg px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500 transition" />
+                    <% if(typeof errors !== 'undefined' && errors.password){ %>
+                        <span class="text-xs text-red-600"><%= errors.password.msg %></span>
+                    <% } %>
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    <label for="confirm-password" class="text-sm font-medium text-slate-700">Confirm password</label>
+                    <input type="password" id="confirm-password" name="confirmPassword"
+                        placeholder="Re-enter your password" autocomplete="new-password" required
+                        class="border border-slate-300 rounded-lg px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500 transition" />
+                    <% if(typeof errors !== 'undefined' && errors.confirmPassword){ %>
+                        <span class="text-xs text-red-600"><%= errors.confirmPassword.msg %></span>
+                    <% } %>
+                </div>
+
+                <button type="submit"
+                    class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-3 rounded-lg transition mt-2">
+                    Create account
+                </button>
+
+            </form>
+
+            <p class="text-sm text-center text-slate-500 mt-6 border-t border-slate-100 pt-6">
+                Already have an account?
+                <a href="/users/login" class="text-indigo-600 font-medium hover:underline">Sign in</a>
+            </p>
+
+        </div>
+    </div>
+</body>
 </html>

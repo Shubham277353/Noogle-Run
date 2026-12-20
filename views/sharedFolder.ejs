@@ -1,26 +1,68 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><%= folder.name %></title>
+    <%- include('./partials/head') %>
+    <title><%= folder.name %> | Noogle Run</title>
 </head>
-<body>
+
+<body class="bg-slate-50 min-h-screen flex flex-col">
     <%- include('./partials/navbar') %>
 
-    <h1><%= folder.name %></h1>
+    <main class="flex-1 w-full max-w-7xl mx-auto p-6 md:p-8">
 
-    <% files.forEach((file) => { %>
-        <div style="border: 1px solid black; width: 90px; padding: 10px; margin-bottom: 10px;">
-            <% if(file.extension === '.pdf' || file.extension === ".zip"){ %>
-                <img src="/images/folder-1484_64.png" alt="folder icon" style="width: 64px; height: 64px;">
-            <%}else if (file.extension === '.png' || file.extension === ".jpg" || file.extension === ".jpeg") {%>
-                <img src="/images/image_1296698.png" alt="image icon" style="width: 64px; height: 64px;">
-            <%}%>
-            <a href="/share/<%= folder.token %>/<%= file.id %>"><%= file.fileName %></a>
+        <div class="mb-8">
+            <span class="inline-block text-xs font-medium bg-indigo-50 text-indigo-600 rounded-full px-3 py-1 mb-3">
+                Shared folder
+            </span>
+
+            <h1 class="text-3xl font-bold tracking-tight text-slate-900 break-all">
+                📁 <%= folder.name %>
+            </h1>
+
+            <p class="text-sm text-slate-500 mt-2">
+                <%= files.length %> <%= files.length === 1 ? 'file' : 'files' %> · Shared via Noogle Run
+            </p>
         </div>
-    <%})%>
 
+        <div class="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-4">
 
+            <% files.forEach((file) => { %>
+
+                <a href="/share/<%= folder.token %>/<%= file.id %>"
+                    class="group min-w-0 bg-white border border-slate-200 rounded-xl p-3 hover:border-indigo-300 hover:shadow-sm transition">
+
+                    <div class="flex items-center justify-center bg-slate-50 rounded-lg h-28 group-hover:bg-indigo-50 transition">
+
+                        <% if(file.extension === '.pdf' || file.extension === ".zip"){ %>
+                            <img src="/images/folder-1484_64.png" alt="File icon" class="w-12 h-12" />
+                        <% } else if (file.extension === '.png' || file.extension === ".jpg" || file.extension === ".jpeg") { %>
+                            <img src="/images/image_1296698.png" alt="Image icon" class="w-12 h-12" />
+                        <% } %>
+
+                    </div>
+
+                    <p title="<%= file.fileName %>" class="text-sm font-medium text-slate-700 truncate mt-3">
+                        <%= file.fileName %>
+                    </p>
+
+                    <p class="text-xs uppercase text-slate-400 mt-1">
+                        <%= file.extension.replace('.', '') %> file
+                    </p>
+
+                </a>
+
+            <% }) %>
+
+        </div>
+
+        <% if(files.length === 0) { %>
+            <div class="border-2 border-dashed border-slate-200 rounded-xl py-16 text-center">
+                <p class="text-4xl mb-3">📂</p>
+                <p class="font-medium text-slate-700">This folder is empty</p>
+                <p class="text-sm text-slate-400 mt-1">There are no files available in this shared folder.</p>
+            </div>
+        <% } %>
+
+    </main>
 </body>
 </html>

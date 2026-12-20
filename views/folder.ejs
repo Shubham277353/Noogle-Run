@@ -1,29 +1,86 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><%= folder.name %></title>
+    <%- include('./partials/head') %>
+    <title><%= folder.name %> | Noogle Run</title>
 </head>
-<body>
+
+<body class="bg-slate-50 min-h-screen flex flex-col">
     <%- include('./partials/navbar') %>
-    <%- include('./partials/sidebar') %>
-    <h1><%= folder.name %></h1>
 
-    <% files.forEach((file) => { %>
-        <div style="border: 1px solid black; width: 90px; padding: 10px; margin-bottom: 10px;">
-            <% if(file.extension === '.pdf' || file.extension === ".zip"){ %>
-                <img src="/images/folder-1484_64.png" alt="folder icon" style="width: 64px; height: 64px;">
-            <%}else if (file.extension === '.png' || file.extension === ".jpg" || file.extension === ".jpeg") {%>
-                <img src="/images/image_1296698.png" alt="image icon" style="width: 64px; height: 64px;">
-            <%}%>
-            <a href="/folder/<%= folder.id %>/<%= file.id %>"><%= file.fileName %></a>
-        </div>
-    <%})%>
+    <div class="flex flex-1">
+        <%- include('./partials/sidebar') %>
 
-    <form action="/folder/<%= folder.id %>/upload" method="post" enctype="multipart/form-data">
-            <input type="file" name="userFile" />
-            <button type="submit">Upload</button>
-        </form>
+        <main class="flex-1 min-w-0 p-8">
+
+            <!-- Folder heading -->
+            <div class="mb-6">
+                <p class="text-sm text-slate-400 mb-2">My folders / <%= folder.name %></p>
+                <h1 class="text-3xl font-bold tracking-tight text-slate-900">
+                    📁 <%= folder.name %>
+                </h1>
+                <p class="text-sm text-slate-500 mt-2">
+                    <%= files.length %> <%= files.length === 1 ? 'file' : 'files' %>
+                </p>
+            </div>
+
+            <!-- Upload form -->
+            <form action="/folder/<%= folder.id %>/upload" method="post" enctype="multipart/form-data"
+                class="flex flex-wrap items-center justify-between gap-4 bg-white border border-slate-200 rounded-xl p-4 mb-8">
+
+                <input type="file" name="userFile" required
+                    class="text-sm text-slate-500 max-w-full file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-indigo-50 file:text-indigo-600 hover:file:bg-indigo-100 file:cursor-pointer" />
+
+                <button type="submit"
+                    class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-5 py-2.5 rounded-lg transition">
+                    ↑ Upload file
+                </button>
+            </form>
+
+            <!-- Files -->
+            <h2 class="text-sm font-semibold text-slate-500 mb-4">Files</h2>
+
+            <div class="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-4">
+
+                <% files.forEach((file) => { %>
+
+                    <a href="/folder/<%= folder.id %>/<%= file.id %>"
+                        class="group min-w-0 bg-white border border-slate-200 rounded-xl p-3 hover:border-indigo-300 hover:shadow-sm transition">
+
+                        <div class="flex items-center justify-center bg-slate-50 rounded-lg h-28 group-hover:bg-indigo-50 transition">
+
+                            <% if(file.extension === '.pdf' || file.extension === ".zip"){ %>
+                                <img src="/images/folder-1484_64.png" alt="File icon" class="w-12 h-12" />
+
+                            <% } else if (file.extension === '.png' || file.extension === ".jpg" || file.extension === ".jpeg") { %>
+                                <img src="/images/image_1296698.png" alt="Image icon" class="w-12 h-12" />
+                            <% } %>
+
+                        </div>
+
+                        <p title="<%= file.fileName %>" class="text-sm font-medium text-slate-700 truncate mt-3">
+                            <%= file.fileName %>
+                        </p>
+
+                        <p class="text-xs uppercase text-slate-400 mt-1">
+                            <%= file.extension.replace('.', '') %> file
+                        </p>
+
+                    </a>
+
+                <% }) %>
+
+            </div>
+
+            <% if(files.length === 0) { %>
+                <div class="border-2 border-dashed border-slate-200 rounded-xl py-16 text-center">
+                    <p class="text-4xl mb-3">📂</p>
+                    <p class="font-medium text-slate-700">This folder is empty</p>
+                    <p class="text-sm text-slate-400 mt-1">Upload a file to get started.</p>
+                </div>
+            <% } %>
+
+        </main>
+    </div>
 </body>
 </html>

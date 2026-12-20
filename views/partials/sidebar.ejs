@@ -1,125 +1,468 @@
-<body>
-    <div>
 
-        <button onclick="openModal('foldarModal')">+</button>
+<aside class="w-72 shrink-0 min-h-screen bg-white border-r border-slate-200 flex flex-col p-4 text-slate-700">
 
-        <dialog id="foldarModal">
-            <form action="/folder/new" method="post">
-                <h1>Create Folder</h1>
-                <input type="text" name="folderName" required>
-                <button type="submit">Create</button>
-                <button type="button" onclick="closeModal('foldarModal')">Cancel</button>
-            </form>
-        </dialog>
+    <!-- New folder button -->
+    <button type="button" onclick="openModal('foldarModal')"
+        class="flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-sm transition-colors w-full">
+
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-width="2" d="M12 5v14M5 12h14"/>
+        </svg>
+
+        New folder
+    </button>
+
+    <!-- Create folder modal -->
+    <dialog id="foldarModal"
+        class="fixed inset-0 m-auto bg-white rounded-2xl shadow-2xl p-6 w-[calc(100%-2rem)] max-w-sm backdrop:bg-slate-900/50 backdrop:backdrop-blur-sm">
+
+        <form action="/folder/new" method="post" class="flex flex-col gap-5">
+
+            <div>
+                <h2 class="text-xl font-semibold text-slate-900">
+                    Create folder
+                </h2>
+                <p class="text-sm text-slate-500 mt-1">
+                    Organize your files in a new folder.
+                </p>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium mb-2">
+                    Folder name
+                </label>
+
+                <input type="text" name="folderName"
+                    placeholder="Untitled folder" required autofocus
+                    class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"/>
+            </div>
+
+            <div class="flex justify-end gap-2">
+
+                <button type="button" onclick="closeModal('foldarModal')"
+                    class="px-4 py-2 rounded-lg text-sm font-medium hover:bg-slate-100 transition">
+                    Cancel
+                </button>
+
+                <button type="submit"
+                    class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-5 py-2 rounded-lg transition">
+                    Create
+                </button>
+
+            </div>
+        </form>
+    </dialog>
+
+    <!-- Folder section heading -->
+    <div class="flex items-center justify-between mt-8 mb-3 px-2">
+
+        <h2 class="text-xs font-semibold tracking-widest uppercase text-slate-400">
+            My folders
+        </h2>
+
+        <span class="text-xs bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">
+            <%= folders.length %>
+        </span>
+
     </div>
 
-    <hr>
+    <!-- Folder list -->
+    <div class="flex flex-col gap-1">
 
-    <% folders.forEach((folder)=> { %>
-        <form id="renameForm" style="display: none;" action="/folder/<%= folder.id %>/rename" method="post">
-            <input type="text" name="renameFolderName" value="<%= folder.name %>">
-            <button type="submit">Submit</button>
-            <button id="cancelBtn" type="button">Cancel</button>
-        </form>
+        <% if (folders.length === 0) { %>
 
-        <div class="folder-item">
+            <div class="text-center py-8 px-3">
+                <p class="text-3xl mb-2">📂</p>
+                <p class="text-sm font-medium text-slate-600">
+                    No folders yet
+                </p>
+                <p class="text-xs text-slate-400 mt-1">
+                    Create a folder to get started.
+                </p>
+            </div>
 
-            <a class="folderName" href="/folder/<%= folder.id %>">
-                <%= folder.name %>
-            </a>
+        <% } %>
 
-            <button class="renameBtn">Rename</button>
-            <button class="share-dialog" data-name="<%= folder.name %>" data-id="<%= folder.id %>">Share</button>
-            <a class="deleteBtn" href="/folder/<%= folder.id %>/delete">Delete</a>
-        </div>
+        <% folders.forEach((folder) => { %>
+
+            <div class="folder-container">
+
+                <!-- Folder row -->
+                <div class="folder-item group flex items-center gap-2 rounded-lg hover:bg-slate-100 transition-colors px-2 py-1.5">
+
+                    <a href="/folder/<%= folder.id %>"
+                        class="folderName flex items-center gap-3 flex-1 min-w-0 py-2">
+
+                        <svg class="w-5 h-5 shrink-0 text-indigo-500"
+                            fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2z"/>
+                        </svg>
+
+                        <span class="text-sm font-medium truncate"
+                            title="<%= folder.name %>">
+                            <%= folder.name %>
+                        </span>
+
+                    </a>
+
+                    <!-- Three-dot menu -->
+                    <details class="folder-menu relative shrink-0">
+
+                        <summary aria-label="Folder actions"
+                            class="list-none [&::-webkit-details-marker]:hidden cursor-pointer p-1.5 rounded-md hover:bg-slate-200 text-slate-400 hover:text-slate-700 transition">
+
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                <circle cx="5" cy="12" r="1.8"/>
+                                <circle cx="12" cy="12" r="1.8"/>
+                                <circle cx="19" cy="12" r="1.8"/>
+                            </svg>
+
+                        </summary>
+
+                        <div class="absolute right-0 top-full mt-1 w-44 bg-white border border-slate-200 rounded-xl shadow-lg p-1.5 z-30">
+
+                            <button type="button"
+                                class="renameBtn flex items-center gap-3 w-full text-left text-sm px-3 py-2.5 rounded-lg hover:bg-slate-100">
+
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="m16 3 5 5L8 21H3v-5L16 3z"/>
+                                </svg>
+
+                                Rename
+                            </button>
+
+                            <button type="button"
+                                class="share-dialog flex items-center gap-3 w-full text-left text-sm px-3 py-2.5 rounded-lg hover:bg-slate-100"
+                                data-name="<%= folder.name %>"
+                                data-id="<%= folder.id %>">
+
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <g stroke-width="1.8" stroke-linecap="round">
+                                        <circle cx="18" cy="5" r="3"/>
+                                        <circle cx="6" cy="12" r="3"/>
+                                        <circle cx="18" cy="19" r="3"/>
+                                        <path d="m9 10 6-3M9 14l6 3"/>
+                                    </g>
+                                </svg>
+
+                                Share folder
+                            </button>
+
+                            <div class="border-t border-slate-100 my-1"></div>
+
+                            <a href="/folder/<%= folder.id %>/delete"
+                                onclick="return confirm('Delete this folder and its files?')"
+                                class="deleteBtn flex items-center gap-3 text-sm text-red-600 px-3 py-2.5 rounded-lg hover:bg-red-50">
+
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 6h18M5 6l1 15h12l1-15M9 6V3h6v3M10 10v7M14 10v7"/>
+                                </svg>
+
+                                Delete
+                            </a>
+
+                        </div>
+                    </details>
+
+                </div>
+
+                <!-- Inline rename form -->
+                <form action="/folder/<%= folder.id %>/rename"
+                    method="post"
+                    class="renameForm hidden bg-slate-50 border border-slate-200 rounded-xl p-3 my-1">
+
+                    <label class="text-xs font-medium text-slate-500">
+                        Rename folder
+                    </label>
+
+                    <input type="text" name="renameFolderName"
+                        value="<%= folder.name %>" required
+                        class="w-full mt-2 border border-slate-300 bg-white rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500"/>
+
+                    <div class="flex justify-end gap-2 mt-3">
+
+                        <button type="button"
+                            class="cancelBtn text-xs font-medium px-3 py-2 rounded-lg hover:bg-slate-200">
+                            Cancel
+                        </button>
+
+                        <button type="submit"
+                            class="text-xs font-medium bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2 rounded-lg">
+                            Save
+                        </button>
+
+                    </div>
+                </form>
+
+            </div>
+
         <% }) %>
 
-            <dialog id="shareModal">
-                <button type="button" id="closeBtn">x</button>
-                <form id="dialogForm" method="post">
-                    <h3>Share Folder</h3>
-                    <h1 id="folderTitle"></h1>
-                    <p>Link expires after</p>
+    </div>
 
-                    <input type="radio" id="1day" name="time" value="1" checked>
-                    <label for="1day">1 day</label><br>
+    <!-- Sidebar footer -->
+    <div class="mt-auto pt-8">
 
-                    <input type="radio" id="7days" name="time" value="7">
-                    <label for="7days">7 days</label><br>
+        <div class="border-t border-slate-200 pt-4 flex items-center gap-3 px-2">
 
-                    <input type="radio" id="10days" name="time" value="10">
-                    <label for="10days">10 days</label>
+            <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
 
-                    <button id="submit-btn" type="submit">Generate share link</button>
-                    <p>Generated Link: <span id="generated-link"></span></p>
-                </form>
-            </dialog>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M6 18a4 4 0 1 1 1-8 6 6 0 0 1 11 1 3.5 3.5 0 1 1 .5 7H6z"/>
+                </svg>
 
-            <script>
-                function openModal(id) {
-                    document.getElementById(id).showModal();
-                }
-                function closeModal(id) {
-                    document.getElementById(id).close();
-                }
+            </div>
 
-                const renameBtn = document.querySelector(".renameBtn");
-                const deleteBtn = document.getElementById(".deleteBtn");
-                const form = document.getElementById("renameForm");
-                const folderName = document.querySelector(".folderName");
-                const cancelBtn = document.getElementById("cancelBtn");
-                renameBtn.addEventListener("click", () => {
-                    form.style.display = "";
-                    folderName.style.display = "none";
-                    deleteBtn.style.display = "none";
-                    cancelBtn.style.display = "";
-                    renameBtn.style.display = "none";
-                });
-                cancelBtn.addEventListener("click", () => {
-                    form.style.display = "none";
-                    folderName.style.display = "";
-                    deleteBtn.style.display = "";
-                    cancelBtn.style.display = "none";
-                });
-                const submitBtn = document.getElementById("submit-btn");
-                const dialog = document.querySelector("#shareModal");
-                const shareBtns = document.querySelectorAll(".share-dialog");
-                const dialogForm = document.getElementById('dialogForm');
-                const llinkContainer = document.getElementById('generated-link')
-                let idFolder ;
-                shareBtns.forEach((btn) => {
-                    btn.addEventListener("click", () => {
-                        const name = btn.dataset.name;
-                        idFolder = btn.dataset.id;
-                        
-                        document.getElementById('folderTitle').textContent = name;
-                        dialog.showModal();
+            <div>
+                <p class="text-sm font-semibold text-slate-700">Noogle Run</p>
+                <p class="text-xs text-slate-400">Personal workspace</p>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Share folder modal -->
+    <dialog id="shareModal"
+        class="fixed inset-0 m-auto bg-white rounded-2xl shadow-2xl p-6 w-[calc(100%-2rem)] max-w-md backdrop:bg-slate-900/50 backdrop:backdrop-blur-sm">
+
+        <div class="flex justify-between items-start mb-5">
+
+            <div>
+                <h3 class="text-xl font-semibold text-slate-900">
+                    Share folder
+                </h3>
+
+                <p class="text-sm text-slate-500 mt-1">
+                    Create a temporary sharing link.
+                </p>
+            </div>
+
+            <button type="button" id="closeBtn" aria-label="Close dialog"
+                class="text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg w-8 h-8 text-xl">
+                &times;
+            </button>
+
+        </div>
+
+        <form id="dialogForm" method="post" class="flex flex-col gap-5">
+
+            <div class="flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-xl p-4">
+                <span class="text-xl">📁</span>
+                <h4 id="folderTitle"
+                    class="font-medium text-slate-800 break-all"></h4>
+            </div>
+
+            <div>
+
+                <p class="text-sm font-medium text-slate-700 mb-3">
+                    Link expires after
+                </p>
+
+                <div class="grid grid-cols-3 gap-2">
+
+                    <% [1, 7, 10].forEach((days) => { %>
+
+                        <label class="cursor-pointer">
+
+                            <input type="radio" name="time"
+                                value="<%= days %>"
+                                class="peer sr-only"
+                                <%= days === 1 ? 'checked' : '' %>/>
+
+                            <span class="block text-center text-sm border border-slate-200 rounded-xl py-3 hover:bg-slate-50 peer-checked:border-indigo-500 peer-checked:bg-indigo-50 peer-checked:text-indigo-600 peer-focus-visible:ring-2 peer-focus-visible:ring-indigo-500 transition">
+                                <%= days %> <%= days === 1 ? 'day' : 'days' %>
+                            </span>
+
+                        </label>
+
+                    <% }) %>
+
+                </div>
+
+            </div>
+
+            <button id="submit-btn" type="submit"
+                class="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-medium text-sm px-4 py-3 rounded-xl transition">
+                Generate share link
+            </button>
+
+            <p id="shareError" class="hidden text-sm text-red-600"></p>
+
+            <!-- Generated link -->
+            <div id="linkResult" class="hidden">
+
+                <p class="text-sm font-medium text-slate-700 mb-2">
+                    Sharing link
+                </p>
+
+                <div class="flex items-center gap-2 border border-slate-200 bg-slate-50 rounded-xl p-2">
+
+                    <input id="generated-link" type="text" readonly
+                        class="w-full min-w-0 bg-transparent text-sm text-slate-600 px-1 outline-none"/>
+
+                    <button type="button" id="copyBtn"
+                        class="shrink-0 bg-white border border-slate-200 text-sm font-medium px-3 py-2 rounded-lg hover:bg-slate-100">
+                        Copy
+                    </button>
+
+                </div>
+
+                <p class="text-xs text-slate-400 mt-2">
+                    Anyone with this link can access the shared folder until it expires.
+                </p>
+
+            </div>
+
+        </form>
+    </dialog>
+
+    <script>
+        function openModal(id) {
+            document.getElementById(id).showModal();
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).close();
+        }
+
+        // Folder menus
+        const folderMenus = document.querySelectorAll(".folder-menu");
+
+        folderMenus.forEach((menu) => {
+            menu.addEventListener("toggle", () => {
+                if (menu.open) {
+                    folderMenus.forEach((other) => {
+                        if (other !== menu) other.open = false;
                     });
+                }
+            });
+        });
+
+        document.addEventListener("click", (event) => {
+            folderMenus.forEach((menu) => {
+                if (!menu.contains(event.target)) {
+                    menu.open = false;
+                }
+            });
+        });
+
+        // Rename folders
+        document.querySelectorAll(".folder-container").forEach((container) => {
+
+            const renameBtn = container.querySelector(".renameBtn");
+            const cancelBtn = container.querySelector(".cancelBtn");
+            const form = container.querySelector(".renameForm");
+            const folderItem = container.querySelector(".folder-item");
+            const input = form.querySelector("input");
+            const menu = container.querySelector(".folder-menu");
+
+            renameBtn.addEventListener("click", () => {
+                menu.open = false;
+                folderItem.classList.add("hidden");
+                form.classList.remove("hidden");
+                input.focus();
+                input.select();
+            });
+
+            cancelBtn.addEventListener("click", () => {
+                form.reset();
+                form.classList.add("hidden");
+                folderItem.classList.remove("hidden");
+            });
+
+        });
+
+        // Share folders
+        const dialog = document.getElementById("shareModal");
+        const dialogForm = document.getElementById("dialogForm");
+        const submitBtn = document.getElementById("submit-btn");
+        const linkContainer = document.getElementById("generated-link");
+        const linkResult = document.getElementById("linkResult");
+        const copyBtn = document.getElementById("copyBtn");
+        const shareError = document.getElementById("shareError");
+
+        let idFolder;
+
+        document.querySelectorAll(".share-dialog").forEach((btn) => {
+
+            btn.addEventListener("click", () => {
+
+                idFolder = btn.dataset.id;
+
+                document.getElementById("folderTitle").textContent =
+                    btn.dataset.name;
+
+                dialogForm.reset();
+                linkContainer.value = "";
+                linkResult.classList.add("hidden");
+                shareError.classList.add("hidden");
+                copyBtn.textContent = "Copy";
+
+                btn.closest("details").open = false;
+
+                dialog.showModal();
+
+            });
+
+        });
+
+        dialogForm.addEventListener("submit", async (event) => {
+
+            event.preventDefault();
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = "Generating...";
+            shareError.classList.add("hidden");
+
+            try {
+
+                const formData = new FormData(dialogForm);
+
+                const response = await fetch(`/folder/${idFolder}/share`, {
+                    method: "POST",
+                    body: new URLSearchParams(formData),
                 });
 
-                dialogForm.addEventListener("submit", async (event) => {
-                    event.preventDefault();
-                    
-                    const formData = new FormData(dialogForm);
-                    const id = idFolder;
-                    console.log("form data: ", formData);
-                    const response = await fetch(`/folder/${id}/share`, {
-                        method : 'POST',
-                        body : new URLSearchParams(formData), 
-                    });
+                if (!response.ok) {
+                    throw new Error("Failed to generate share link");
+                }
 
-                    if(!response.ok){
-                        throw new error("Failed to get a response from the browser", response.status);
-                    }
+                const data = await response.json();
 
-                    const data = await response.json();
-                    console.log("Response Parsed data: ", data);
+                linkContainer.value = data.url;
+                linkResult.classList.remove("hidden");
+                copyBtn.textContent = "Copy";
 
-                    llinkContainer.textContent = data.url;
-                });
+            } catch (error) {
 
-                document.getElementById('closeBtn').addEventListener('click', () => {
-                    dialog.close();
-                });
-            </script>
-</body>
+                shareError.textContent = error.message;
+                shareError.classList.remove("hidden");
+
+            } finally {
+
+                submitBtn.disabled = false;
+                submitBtn.textContent = "Generate share link";
+
+            }
+
+        });
+
+        copyBtn.addEventListener("click", async () => {
+
+            try {
+                await navigator.clipboard.writeText(linkContainer.value);
+                copyBtn.textContent = "Copied!";
+            } catch (error) {
+                linkContainer.select();
+                copyBtn.textContent = "Copy manually";
+            }
+
+        });
+
+        document.getElementById("closeBtn").addEventListener("click", () => {
+            dialog.close();
+        });
+
+    </script>
+
+</aside>
