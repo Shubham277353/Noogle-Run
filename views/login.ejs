@@ -22,7 +22,7 @@
             </div>
 
             <form action="/users/login" method="post" class="flex flex-col gap-5">
-
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                 <div class="flex flex-col gap-2">
                     <label for="user-name" class="text-sm font-medium text-slate-700">
                         Username

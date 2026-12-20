@@ -18,6 +18,7 @@
             </div>
 
             <form action="/users/sign-up" method="post" class="flex flex-col gap-4">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
 
                 <div class="flex flex-col gap-2">
                     <label for="user-name" class="text-sm font-medium text-slate-700">Username</label>
