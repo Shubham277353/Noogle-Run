@@ -1,7 +1,5 @@
 import path from "node:path";
 import { prisma } from "../lib/prisma.js";
-import { promises as fs } from "fs";
-import { fileTypeFromBuffer } from "file-type";
 import { supabase } from "../lib/supabase.js";
 import { randomUUID } from "node:crypto";
 
@@ -242,7 +240,9 @@ async function deleteFolder(req, res) {
         where: { id: folderId },
       });
     } catch (err) {
-      return res.status(500).json({ error: "Failed to delete the folder from database" });
+      return res
+        .status(500)
+        .json({ error: "Failed to delete the folder from database" });
     }
 
     res.redirect("/");
@@ -254,7 +254,7 @@ async function deleteFolder(req, res) {
   }
 }
 
-async function postShareData(req, res){
+async function postShareData(req, res) {
   const folderId = Number(req.params.id);
   const duration = Number(req.body.time);
   const date = new Date();
@@ -265,35 +265,65 @@ async function postShareData(req, res){
 
   console.log("time", duration);
 
-  try{
+  try {
     const folder = await prisma.folder.update({
-      where: {id: folderId},
+      where: { id: folderId },
       data: {
         expiryTime: date,
-        token: token
-      }
-    })
+        token: token,
+      },
+    });
     console.log("folder: ", folder);
-    res.status(200).json({url: `${baseUrl}/share/${folder.token}`});
-
-  }catch(err){
+    res.status(200).json({ url: `${baseUrl}/share/${folder.token}` });
+  } catch (err) {
     console.error(err);
-    return res.status(500).json({error: "failed to update folder data"});
+    return res.status(500).json({ error: "failed to update folder data" });
   }
-
 }
 
 async function shareFolder(req, res) {
   const token = req.params.token;
-  const date = new Date();
-  const currDate = date.getDate();
+  const now = new Date();
+  const authCheck = req.isAuthenticated();
 
-  const folder = await prisma.folder.findFirst({
-    where: {token: token}
+  const folder = await prisma.folder.findUnique({
+    where: { token: token },
   });
 
-  if((currDate - folder.))
-  
+  if (!folder) {
+    return res
+      .status(404)
+      .json({ success: false, message: "Folder not found" });
+  }
+
+  const deadline = new Date(folder.expiryTime);
+
+  console.log(`currdate: ${now}, expiryDate: ${deadline}`);
+
+  if (now >= deadline) {
+   return res.send("The link has expired");
+  }
+
+  const folderId = folder.id;
+
+  const files = await prisma.file.findMany({
+    where: { folderId: folderId },
+  });
+
+  if (!files) {
+    return res.status(404).json({ success: false, message: "files not found" });
+  }
+
+  const filesWithExtension = files.map((file) => ({
+    ...file,
+    extension: path.extname(file.fileName).toLocaleLowerCase(),
+  }));
+
+  res.render("sharedFolder", {
+    files: filesWithExtension,
+    folder: folder,
+    authenticatedUser: authCheck,
+  });
 }
 
 export {
@@ -306,5 +336,5 @@ export {
   renameFolder,
   deleteFolder,
   postShareData,
-  shareFolder
+  shareFolder,
 };
